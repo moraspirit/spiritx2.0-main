@@ -8,7 +8,7 @@ import {
   useContainerScrollContext,
 } from '@/components/ui/animated-cards-stack';
 import { cn } from '@/lib/utils';
-import { REGISTER_HREF } from '@/lib/api';
+import { primaryCta } from '@/lib/api';
 import SectionBackdrop from './SectionBackdrop.tsx';
 import { revealOnce, rise, stagger } from '../motion.ts';
 
@@ -188,6 +188,7 @@ function TrackDots({ active }: { active: number }) {
 function TrackStack({ lite }: { lite: boolean }) {
   const active = useActiveTrack();
   const surface = lite ? CARD_SURFACE_LITE : CARD_SURFACE_DESKTOP;
+  const cta = primaryCta('Register your team');
 
   return (
     <div className="sticky left-0 top-0 flex h-svh w-full items-center">
@@ -235,13 +236,15 @@ function TrackStack({ lite }: { lite: boolean }) {
                   <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
                 </div>
 
-                <a
-                  href={REGISTER_HREF}
-                  className="group -my-3 inline-flex items-center gap-2 py-3 text-sm font-medium text-foreground transition-colors hover:text-brand-ink"
-                >
-                  Register your team
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                </a>
+                {cta ? (
+                  <a
+                    href={cta.href}
+                    className="group -my-3 inline-flex items-center gap-2 py-3 text-sm font-medium text-foreground transition-colors hover:text-brand-ink"
+                  >
+                    {cta.label}
+                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                  </a>
+                ) : null}
               </CardTransformed>
             ))}
           </CardsContainer>
@@ -255,6 +258,7 @@ function TrackStack({ lite }: { lite: boolean }) {
 
 export default function TracksSection() {
   const lite = useLiteTracks();
+  const cta = primaryCta('Register your team');
 
   return (
     <section id="challenge" aria-labelledby="tracks-title" className="relative isolate bg-background px-5 pb-12 pt-24 sm:px-8 sm:pt-32">
@@ -321,12 +325,14 @@ export default function TracksSection() {
       <motion.div {...revealOnce} variants={rise} className="mx-auto max-w-xl pb-8 text-center">
         <p className="text-muted-foreground">Found your problem? Here&rsquo;s when it all happens.</p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={REGISTER_HREF}
-            className="inline-flex min-h-11 items-center rounded-full bg-brand px-8 py-3.5 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95"
-          >
-            Register your team
-          </a>
+          {cta ? (
+            <a
+              href={cta.href}
+              className="inline-flex min-h-11 items-center rounded-full bg-brand px-8 py-3.5 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95"
+            >
+              {cta.label}
+            </a>
+          ) : null}
           <a
             href="#timeline"
             className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-foreground transition-colors hover:text-brand-ink"

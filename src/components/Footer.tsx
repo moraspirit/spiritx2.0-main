@@ -4,7 +4,7 @@ import AmbientVideo from './AmbientVideo.tsx';
 import BrandLogo from './BrandLogo.tsx';
 import OrganizerLockup from './OrganizerLockup.tsx';
 import { usePrefersLight } from '../usePrefersLight.ts';
-import { REGISTER_HREF } from '../lib/api.ts';
+import { primaryCta } from '../lib/api.ts';
 
 const NIGHT = { src: '/media/footer-tunnel.mp4', poster: '/media/footer-tunnel.webp' };
 const DAY = { src: '/media/footer-daylight.mp4', poster: '/media/footer-daylight.webp' };
@@ -13,7 +13,6 @@ const CONTACT_EMAIL = 'spiritx@moraspirit.com';
 
 /** Only what's still useful at the very bottom; the fixed nav covers the sections. */
 const LINKS = [
-  { label: 'Register', href: REGISTER_HREF },
   { label: 'Partners', href: '#partners' },
   { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
@@ -146,6 +145,8 @@ function OriginalLinePulse() {
 /** Compact closing band: brand, essential links, socials. */
 export default function Footer() {
   const light = usePrefersLight();
+  const cta = primaryCta('Register');
+  const links = cta ? [cta, ...LINKS] : LINKS;
 
   return (
     <footer className={light ? 'site-footer is-day' : 'site-footer'} id="site-footer">
@@ -164,7 +165,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <nav className="footer-links" aria-label="Footer">
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <a key={link.label} href={link.href}>
                 {link.label}
               </a>

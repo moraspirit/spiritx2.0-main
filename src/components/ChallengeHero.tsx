@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
-import { DELEGATE_BOOKLET_URL, REGISTER_HREF } from '@/lib/api';
+import { DELEGATE_BOOKLET_URL, primaryCta } from '@/lib/api';
 
 import BrandLogo from './BrandLogo.tsx';
 import HeroDustCanvas from './HeroDustCanvas.tsx';
@@ -201,6 +201,7 @@ function LightHeroImage() {
 
 export default function ChallengeHero() {
   const light = usePrefersLight();
+  const cta = primaryCta('Registrations');
   return (
     <section
       id="hero"
@@ -222,15 +223,17 @@ export default function ChallengeHero() {
         </p>
 
         <div className="mt-6 flex flex-col items-center gap-3 sm:mt-8 sm:flex-row">
-          <a
-            href={REGISTER_HREF}
-            className="group flex min-h-14 items-center gap-5 rounded-full bg-brand py-2 pl-6 pr-2 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-[0.98]"
-          >
-            Registrations
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-foreground text-brand-ink transition-transform group-hover:translate-x-0.5">
-              <ArrowRight size={19} aria-hidden="true" />
-            </span>
-          </a>
+          {cta ? (
+            <a
+              href={cta.href}
+              className="group flex min-h-14 items-center gap-5 rounded-full bg-brand py-2 pl-6 pr-2 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-[0.98]"
+            >
+              {cta.label}
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-foreground text-brand-ink transition-transform group-hover:translate-x-0.5">
+                <ArrowRight size={19} aria-hidden="true" />
+              </span>
+            </a>
+          ) : null}
           <a
             href={DELEGATE_BOOKLET}
             target="_blank"

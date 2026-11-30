@@ -12,6 +12,7 @@ import {
   normalizeTeamCode,
   proposalsOpen,
   prototypesOpen,
+  registrationClosed,
   type TeamStatus,
 } from '../lib/api.ts';
 
@@ -153,18 +154,20 @@ function TeamLoginForm({ onLogin }: { onLogin: (code: string, status: TeamStatus
         </div>
       ) : null}
 
-      <div className="border-t border-border/70 pt-5">
-        <p className="text-sm text-muted-foreground">
-          Not registered yet?{' '}
-          <a
-            href={REGISTER_HREF}
-            className="group inline-flex items-center gap-1 font-medium text-brand-ink underline-offset-4 hover:underline"
-          >
-            Register your team
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </a>
-        </p>
-      </div>
+      {registrationClosed ? null : (
+        <div className="border-t border-border/70 pt-5">
+          <p className="text-sm text-muted-foreground">
+            Not registered yet?{' '}
+            <a
+              href={REGISTER_HREF}
+              className="group inline-flex items-center gap-1 font-medium text-brand-ink underline-offset-4 hover:underline"
+            >
+              Register your team
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </a>
+          </p>
+        </div>
+      )}
     </form>
   );
 }

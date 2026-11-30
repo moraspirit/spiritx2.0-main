@@ -9,7 +9,7 @@ const STADIUM_DARK = {
 
 const STADIUM_DAY = '/media/home-stadium-day.webp';
 
-/** Final chapter of home: countdown before registration opens, a CTA to #/register after. */
+/** Home's registration chapter. RegisterPanel picks the closed, countdown or open message. */
 export default function RegisterSection() {
   const { isDark } = useTheme();
 

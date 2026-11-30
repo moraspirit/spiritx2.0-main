@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useInView } from 'motion/react';
 import { cn } from '@/lib/utils';
-import { REGISTER_HREF } from '@/lib/api';
+import { primaryCta } from '@/lib/api';
 import { type ThemedArt, themedArtStyle } from '../themedArt.ts';
 import { useSpotlight } from '../useSpotlight.ts';
 
@@ -21,6 +21,7 @@ export default function HeroSection() {
   useSpotlight(revealRef);
   // Entrance choreography waits until the chapter is actually on screen.
   const inView = useInView(sectionRef, { once: true, amount: 0.35 });
+  const cta = primaryCta('Register now');
 
   return (
     <section
@@ -84,12 +85,14 @@ export default function HeroSection() {
           200+ innovators. 20+ universities. Built by students, open to every undergraduate
           in Sri Lanka.
         </p>
-        <a
-          href={REGISTER_HREF}
-          className="inline-flex min-h-11 items-center rounded-full bg-brand px-7 py-3 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95"
-        >
-          Register now
-        </a>
+        {cta ? (
+          <a
+            href={cta.href}
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-7 py-3 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95"
+          >
+            {cta.label}
+          </a>
+        ) : null}
       </div>
     </section>
   );
