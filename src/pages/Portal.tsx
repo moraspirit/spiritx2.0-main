@@ -1,7 +1,7 @@
 import Footer from '../components/Footer.tsx';
 import AmbientVideo from '../components/AmbientVideo.tsx';
 import TeamPortal from '../components/TeamPortal.tsx';
-import { REGISTER_HREF, portalOpen } from '../lib/api.ts';
+import { REGISTER_HREF, portalOpen, registrationClosed } from '../lib/api.ts';
 
 const STADIUM = {
   src: '/media/home-stadium.mp4',
@@ -32,9 +32,11 @@ export default function Portal() {
                 The team portal opens when the proposal round starts. Your team code from registration is all you
                 need to log in.
               </p>
-              <a href={REGISTER_HREF} className="inline-block text-sm text-brand-ink underline-offset-4 hover:underline">
-                Register your team
-              </a>
+              {registrationClosed ? null : (
+                <a href={REGISTER_HREF} className="inline-block text-sm text-brand-ink underline-offset-4 hover:underline">
+                  Register your team
+                </a>
+              )}
             </div>
           )}
         </div>

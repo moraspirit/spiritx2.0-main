@@ -5,7 +5,12 @@
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
-export const registrationOpen = import.meta.env.VITE_REGISTRATION_OPEN === 'true';
+/**
+ * Team registration has ended, whatever VITE_REGISTRATION_OPEN says. Set to false to bring back
+ * the countdown and registration form (the API's REGISTRATION_OPEN must also be true).
+ */
+export const registrationClosed: boolean = true;
+export const registrationOpen = !registrationClosed && import.meta.env.VITE_REGISTRATION_OPEN === 'true';
 /** Shows the proposal form in the team portal on #/register. The API enforces the real window. */
 export const proposalsOpen = import.meta.env.VITE_PROPOSALS_OPEN === 'true';
 /** Shows the prototype form in the team portal on #/register. */
@@ -47,8 +52,17 @@ export const PROPOSAL_TEMPLATE_GDOC_URL =
   'https://docs.google.com/document/d/17PVuqbYJPZ4UQZGN3KURVroQTb_LNZUUALQ_yIm0N10/edit?usp=sharing';
 /** The team-code portal page. */
 export const PORTAL_HREF = '#/portal';
-/** Every "register" CTA: the form page once open, otherwise the countdown section on home. */
+/** Where "register" links go: the form page once open, otherwise the register section on home. */
 export const REGISTER_HREF = registrationOpen ? '#/register' : '#register';
+
+/**
+ * The site's main call-to-action buttons. Once registration has closed they become
+ * "Submit proposal", and after the proposal deadline they disappear (null).
+ */
+export function primaryCta(registerLabel: string): { href: string; label: string } | null {
+  if (!registrationClosed) return { href: REGISTER_HREF, label: registerLabel };
+  return proposalsAcceptingNow() ? { href: PORTAL_HREF, label: 'Submit proposal' } : null;
+}
 /** Official delegate booklet link. */
 export const DELEGATE_BOOKLET_URL = 'https://spiritx.moraspirit.com/delegate-booklet';
 /** Official WhatsApp group link for registered teams. */

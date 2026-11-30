@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import SectionBackdrop from './SectionBackdrop.tsx';
+import { registrationClosed } from '../lib/api.ts';
 import { lift, revealOnce, rise, stagger } from '../motion.ts';
 
 type Faq = { topic: string; q: string; a: string };
@@ -61,6 +62,9 @@ const FAQS: Faq[] = [
     a: 'The final evaluation day is on 30 January 2027 at the University of Moratuwa. Finalists present and demo their solutions in person to the judging panel.',
   },
 ];
+
+/** The "how to register" answer is only useful while registration can still happen. */
+const VISIBLE_FAQS = registrationClosed ? FAQS.filter((faq) => faq.topic !== 'Registering') : FAQS;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -129,7 +133,7 @@ export default function FaqSection() {
         </motion.div>
 
         <motion.ul {...revealOnce} variants={stagger(0.07, 0.05)} className="faq-list">
-          {FAQS.map((faq, i) => (
+          {VISIBLE_FAQS.map((faq, i) => (
             <FaqItem
               key={faq.q}
               faq={faq}

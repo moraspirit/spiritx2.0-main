@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { KeyRound, Menu, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
-import { PORTAL_HREF, REGISTER_HREF, portalOpen } from '@/lib/api';
+import { PORTAL_HREF, portalOpen, primaryCta } from '@/lib/api';
 import type { Route } from '../useHashRoute.ts';
 import { useScrollSpy } from '../useScrollSpy.ts';
 import { EASE_OUT } from '../motion.ts';
@@ -30,6 +30,11 @@ export default function SiteNav({ route }: { route: Route }) {
   const activeLabel = TABS.find((t) => t.id === active)?.label;
   const registerCurrent = route === '/register' || active === 'register';
   const portalCurrent = route === '/portal';
+  const cta = primaryCta('Register');
+  const ctaToPortal = cta?.href === PORTAL_HREF;
+  const ctaCurrent = ctaToPortal ? portalCurrent : registerCurrent;
+  // "Submit proposal" already opens the portal, so a second button to it would be redundant.
+  const showTeamLogin = portalOpen && !ctaToPortal;
 
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -108,7 +113,7 @@ export default function SiteNav({ route }: { route: Route }) {
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {portalOpen ? (
+          {showTeamLogin ? (
             <a
               href={PORTAL_HREF}
               aria-current={portalCurrent ? 'page' : undefined}
@@ -124,16 +129,18 @@ export default function SiteNav({ route }: { route: Route }) {
             </a>
           ) : null}
 
-          <a
-            href={REGISTER_HREF}
-            aria-current={registerCurrent ? 'location' : undefined}
-            className={cn(
-              'inline-flex min-h-11 items-center rounded-full bg-brand px-4 py-2.5 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95 sm:px-6 sm:py-3',
-              registerCurrent && 'shadow-brand'
-            )}
-          >
-            Register
-          </a>
+          {cta ? (
+            <a
+              href={cta.href}
+              aria-current={ctaCurrent ? (ctaToPortal ? 'page' : 'location') : undefined}
+              className={cn(
+                'inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-brand px-4 py-2.5 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95 sm:px-6 sm:py-3',
+                ctaCurrent && 'shadow-brand'
+              )}
+            >
+              {cta.label}
+            </a>
+          ) : null}
 
           <button
             type="button"
@@ -179,7 +186,7 @@ export default function SiteNav({ route }: { route: Route }) {
               </a>
             );
           })}
-          {portalOpen ? (
+          {showTeamLogin ? (
             <a
               href={PORTAL_HREF}
               onClick={() => setOpen(false)}
@@ -195,13 +202,15 @@ export default function SiteNav({ route }: { route: Route }) {
               <KeyRound size={17} aria-hidden="true" />
             </a>
           ) : null}
-          <a
-            href={REGISTER_HREF}
-            onClick={() => setOpen(false)}
-            className="rounded-2xl bg-brand px-5 py-3.5 text-left text-base font-medium text-primary-foreground"
-          >
-            Register
-          </a>
+          {cta ? (
+            <a
+              href={cta.href}
+              onClick={() => setOpen(false)}
+              className="rounded-2xl bg-brand px-5 py-3.5 text-left text-base font-medium text-primary-foreground"
+            >
+              {cta.label}
+            </a>
+          ) : null}
         </div>
       </div>
     </header>

@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { useTheme } from '../theme.tsx';
 import OrganizerLockup from './OrganizerLockup.tsx';
 import { scrollToId } from '../scrollTo.ts';
-import { registrationOpen } from '../lib/api.ts';
+import { primaryCta, registrationClosed, registrationOpen } from '../lib/api.ts';
 import { lift, revealOnce, rise, stagger } from '../motion.ts';
 
 /** Registration opens at midnight Sri Lanka time on 1 Nov 2026. */
@@ -32,9 +32,9 @@ type RegisterPanelProps = {
 };
 
 /**
- * Coming-soon panel: live countdown to 1 Nov 2026 + MoraSpirit 360 credit.
- * Degrades to a static date under prefers-reduced-motion. Once registration
- * opens it becomes a call-to-action to the form page instead.
+ * "Registration closed" once `registrationClosed` is set. Otherwise a coming-soon panel (live
+ * countdown to 1 Nov 2026, static date under prefers-reduced-motion) that becomes a
+ * call-to-action to the form page when registration opens.
  */
 export default function RegisterPanel({ titleAs: Title = 'h2' }: RegisterPanelProps) {
   const { isDark } = useTheme();
@@ -44,10 +44,44 @@ export default function RegisterPanel({ titleAs: Title = 'h2' }: RegisterPanelPr
   const [remaining, setRemaining] = useState<Remaining>(() => computeRemaining(Date.now()));
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || registrationClosed) return;
     const id = window.setInterval(() => setRemaining(computeRemaining(Date.now())), 1000);
     return () => window.clearInterval(id);
   }, [reduceMotion]);
+
+  if (registrationClosed) {
+    const cta = primaryCta('Register your team');
+    return (
+      <motion.div
+        {...revealOnce}
+        variants={stagger(0.1)}
+        className="mx-auto flex w-full max-w-xl flex-col items-center px-4 py-8 text-center sm:px-5 sm:py-14"
+      >
+        <motion.div variants={rise}>
+          <OrganizerLockup forceDark={isDark} size="md" className="mb-5 flex flex-wrap justify-center gap-x-2 gap-y-1" />
+        </motion.div>
+        <motion.div variants={rise}>
+          <p className="eyebrow mb-3">Spirit X 2.0</p>
+          <Title className="hero-title text-balance text-[2rem] font-medium leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-6xl">
+            Registration <span className="text-brand">closed</span>
+          </Title>
+        </motion.div>
+        <motion.p variants={rise} className="mt-4 max-w-md text-legible text-sm leading-relaxed text-foreground/85 sm:text-base">
+          Team registration for Spirit X 2.0 has ended.
+          {cta ? <> Registered teams can submit their proposal with their team code.</> : null}
+        </motion.p>
+        {cta ? (
+          <motion.a
+            variants={rise}
+            href={cta.href}
+            className="mt-8 inline-flex min-h-12 items-center rounded-full bg-brand px-8 py-3.5 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand active:scale-95"
+          >
+            {cta.label}
+          </motion.a>
+        ) : null}
+      </motion.div>
+    );
+  }
 
   if (registrationOpen) {
     return (
