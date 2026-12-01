@@ -11,6 +11,12 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.repl
  */
 export const registrationClosed: boolean = true;
 export const registrationOpen = !registrationClosed && import.meta.env.VITE_REGISTRATION_OPEN === 'true';
+/**
+ * Link-only extension: while registration is closed to the public, #/register still shows the form
+ * for people who were sent the link. No register buttons appear elsewhere. To end it, set this to
+ * false and set the API's REGISTRATION_OPEN=false.
+ */
+export const registerPageOpen: boolean = true;
 /** Shows the proposal form in the team portal on #/register. The API enforces the real window. */
 export const proposalsOpen = import.meta.env.VITE_PROPOSALS_OPEN === 'true';
 /** Shows the prototype form in the team portal on #/register. */
