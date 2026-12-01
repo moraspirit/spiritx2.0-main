@@ -1,74 +1,85 @@
 import { motion } from 'motion/react';
-import { cn } from '@/lib/utils';
 import OrganizerBadge from './OrganizerBadge.tsx';
 import SectionBackdrop from './SectionBackdrop.tsx';
 import { lift, revealOnce, rise, stagger } from '../motion.ts';
 
+type Logo = {
+  /** Trimmed artwork under public/. */
+  src: string;
+  /** Intrinsic pixel size, so the card doesn't shift while the image loads. */
+  width: number;
+  height: number;
+  /** Rendered width in px. Set per logo so wide and tall marks carry similar visual weight. */
+  displayWidth: number;
+};
+
 type Partner = {
+  /** Card heading: the partner's official title for the event. */
+  title: string;
   name: string;
-  /** What they do for the event, shown under the name. */
-  role?: string;
-  /** Logo under public/, e.g. "/media/partners/acme.svg". The name shows as a wordmark until set. */
-  logo?: string;
-  /** Renders the MoraSpirit 360 badge (theme-aware) instead of a plain logo. */
-  moraspirit?: boolean;
-  /** Show the logo in its own colours instead of the muted greyscale treatment. */
-  fullColour?: boolean;
+  /** Omit for MoraSpirit 360, which renders its own badge. */
+  logo?: Logo;
   href?: string;
 };
 
-type Tier = { label: string; featured?: boolean; partners: Partner[] };
-
-/** Only confirmed partners are listed. */
-const TIERS: Tier[] = [
+/** Only confirmed partners are listed, in display order. */
+const PARTNERS: Partner[] = [
+  { title: 'Organized by', name: 'MoraSpirit 360', href: 'https://moraspirit.com' },
   {
-    label: 'Organized by',
-    partners: [
-      { name: 'MoraSpirit 360', role: 'Organizing partner', moraspirit: true, href: 'https://moraspirit.com' },
-    ],
+    title: 'Official Knowledge Partner',
+    name: 'Fcode Labs',
+    logo: { src: '/partners/fcode-labs-horizontal.webp', width: 720, height: 101, displayWidth: 196 },
   },
   {
-    label: 'Bronze partner',
-    partners: [{ name: 'Circles', role: 'Bronze partner', logo: '/partners/circles-horizontal.webp', fullColour: true }],
+    title: 'Official Robotics Partner',
+    name: 'Scouts',
+    logo: { src: '/partners/scouts-horizontal.webp', width: 720, height: 360, displayWidth: 136 },
+  },
+  {
+    title: 'Bronze Partner',
+    name: 'Circles',
+    logo: { src: '/partners/circles-trimmed.webp', width: 720, height: 191, displayWidth: 168 },
   },
 ];
 
-function PartnerTile({ partner, featured }: { partner: Partner; featured?: boolean }) {
+function PartnerCard({ partner }: { partner: Partner }) {
+  const { logo } = partner;
   const body = (
     <>
+      <h3 className="partner-tier-label">{partner.title}</h3>
       <span className="partner-mark">
-        {partner.moraspirit ? (
-          <OrganizerBadge size="lg" />
-        ) : partner.logo ? (
-          <img src={partner.logo} alt="" loading="lazy" decoding="async" className={cn('partner-logo', partner.fullColour && 'is-full-colour')} />
+        {logo ? (
+          <img
+            src={logo.src}
+            alt={partner.name}
+            width={logo.width}
+            height={logo.height}
+            loading="lazy"
+            decoding="async"
+            className="partner-logo"
+            style={{ width: logo.displayWidth }}
+          />
         ) : (
-          <span className="partner-wordmark">{partner.name}</span>
+          <OrganizerBadge size="lg" />
         )}
-      </span>
-      <span className="mt-4 block text-center">
-        <span className="block text-sm font-medium text-foreground">{partner.name}</span>
-        {partner.role ? <span className="mt-0.5 block text-xs text-muted-foreground">{partner.role}</span> : null}
       </span>
     </>
   );
 
   return (
-    <motion.li variants={lift} className={cn('partner-tile list-none', featured && 'is-featured')}>
+    <motion.li variants={lift} className="flex list-none">
       {partner.href ? (
-        <a href={partner.href} target="_blank" rel="noopener noreferrer" className="partner-tile-inner">
+        <a href={partner.href} target="_blank" rel="noopener noreferrer" className="partner-card">
           {body}
         </a>
       ) : (
-        <div className="partner-tile-inner">{body}</div>
+        <div className="partner-card">{body}</div>
       )}
     </motion.li>
   );
 }
 
 export default function PartnersSection() {
-  const leftTier = TIERS[0];
-  const rightTier = TIERS[1];
-
   return (
     <section id="partners" aria-labelledby="partners-title" className="partners-section relative isolate">
       <SectionBackdrop src="/media/bg/partners-stadium-streaks.webp" position="50% 55%" veil={0.74} />
@@ -83,45 +94,11 @@ export default function PartnersSection() {
         </motion.div>
 
         <div className="partner-showcase mt-12 sm:mt-16">
-          {/* Mobile titles header (< md) */}
-          <div className="partner-mobile-titles flex md:hidden items-center justify-between pb-3 px-1">
-            <motion.h3 {...revealOnce} variants={rise} className="partner-tier-label text-left">
-              {leftTier.label}
-            </motion.h3>
-            <motion.h3 {...revealOnce} variants={rise} className="partner-tier-label text-right">
-              {rightTier.label}
-            </motion.h3>
-          </div>
-
-          <div className="partner-showcase-row">
-            {/* Desktop Left Tier Title: aligned left */}
-            <div className="partner-side-title is-left hidden md:flex items-center justify-start">
-              <motion.h3 {...revealOnce} variants={rise} className="partner-tier-label text-left">
-                {leftTier.label}
-              </motion.h3>
-            </div>
-
-            {/* Badges in ONE row: centered */}
-            <motion.ul
-              {...revealOnce}
-              variants={stagger(0.08)}
-              className="partner-badges-center"
-            >
-              {leftTier.partners.map((partner) => (
-                <PartnerTile key={partner.name} partner={partner} featured={leftTier.featured} />
-              ))}
-              {rightTier.partners.map((partner) => (
-                <PartnerTile key={partner.name} partner={partner} featured={rightTier.featured} />
-              ))}
-            </motion.ul>
-
-            {/* Desktop Right Tier Title: aligned right */}
-            <div className="partner-side-title is-right hidden md:flex items-center justify-end">
-              <motion.h3 {...revealOnce} variants={rise} className="partner-tier-label text-right">
-                {rightTier.label}
-              </motion.h3>
-            </div>
-          </div>
+          <motion.ul {...revealOnce} variants={stagger(0.08)} className="partner-grid">
+            {PARTNERS.map((partner) => (
+              <PartnerCard key={partner.name} partner={partner} />
+            ))}
+          </motion.ul>
         </div>
 
         <motion.p {...revealOnce} variants={rise} className="mt-10 text-sm text-muted-foreground">

@@ -975,126 +975,85 @@ body {
   background: hsl(var(--background));
 }
 
-/* Each tier / showcase: titles on sides, badges centered in one row. */
+/* Partner cards: equal width, one row on desktop, two on tablets, one on phones. */
 .partner-showcase {
   border-top: 1px solid hsl(var(--border));
   border-bottom: 1px solid hsl(var(--border));
   padding-block: 2.25rem;
 }
 
-.partner-showcase-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .partner-showcase-row {
-    display: grid;
-    grid-template-columns: minmax(8rem, 1fr) auto minmax(8rem, 1fr);
-    align-items: center;
-    gap: 2rem;
-  }
-}
-
-.partner-tier-label {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: hsl(var(--brand-ink));
-  white-space: nowrap;
-}
-
-.partner-side-title {
-  width: 100%;
-}
-
-.partner-side-title.is-left {
-  text-align: left;
-  justify-content: flex-start;
-}
-
-.partner-side-title.is-right {
-  text-align: right;
-  justify-content: flex-end;
-}
-
-.partner-badges-center {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: center;
+.partner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   margin: 0;
   padding: 0;
 }
 
-.partner-tile {
-  width: clamp(10.5rem, 24vw, 15.5rem);
-  display: flex;
+@media (min-width: 640px) {
+  .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.partner-tile-inner {
+@media (min-width: 1024px) {
+  .partner-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.partner-card {
   width: 100%;
   display: flex;
-  height: 100%;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 1.5rem 1.25rem;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1.5rem;
   border-radius: 0.875rem;
   background: hsl(var(--card));
   box-shadow: inset 0 0 0 1px hsl(var(--border));
   transition: box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-a.partner-tile-inner:hover,
-.partner-tile-inner:hover {
+a.partner-card:hover {
   transform: translateY(-2px);
   box-shadow: inset 0 0 0 1px hsl(var(--brand-ink) / 0.4);
 }
 
+/* Room for two lines in every card, so the logos line up when one title wraps. */
+.partner-tier-label {
+  display: flex;
+  min-height: 3em;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: hsl(var(--brand-ink));
+}
+
 .partner-mark {
   display: flex;
-  height: 4.5rem;
+  height: 5rem;
   width: 100%;
   align-items: center;
   justify-content: center;
 }
 
 .partner-logo {
-  max-height: 3.25rem;
-  max-width: 9.5rem;
-  object-fit: contain;
-  filter: grayscale(1);
-  opacity: 0.8;
-  transition: filter 0.4s, opacity 0.4s;
+  max-width: 100%;
+  height: auto;
 }
 
-.partner-logo.is-full-colour {
-  filter: none;
-  opacity: 1;
-  max-height: 3.5rem;
-  max-width: 11rem;
-}
-
-.partner-tile-inner:hover .partner-logo { filter: none; opacity: 1; }
-
-/* Stand-in until a real logo is supplied. */
-.partner-wordmark {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 1.5rem;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: hsl(var(--foreground) / 0.55);
+/* The square badge needs extra size to hold its own beside the wide wordmarks. */
+.partner-mark .organizer-badge {
+  width: 5rem;
+  height: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .partner-tile-inner { transition: none; }
-  .partner-tile-inner:hover { transform: none; }
+  .partner-card { transition: none; }
+  a.partner-card:hover { transform: none; }
 }
 
 /* ---------- Section atmosphere (SectionBackdrop) ---------- */
