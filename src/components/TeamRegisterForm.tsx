@@ -9,7 +9,9 @@ import {
   isApiError,
   isValidSriLankanPhone,
   portalOpen,
+  registerPageOpen,
   registerTeam,
+  registrationClosed,
   turnstileSiteKey,
   WHATSAPP_GROUP_URL,
   type LeaderPayload,
@@ -407,6 +409,14 @@ export default function TeamRegisterForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="mx-auto w-full max-w-xl space-y-6 text-left">
+      {registrationClosed && registerPageOpen ? (
+        <p className="rounded-xl border border-brand/50 bg-brand/10 px-4 py-3 text-center text-sm font-medium leading-6 text-foreground">
+          <span className="mx-auto block max-w-sm text-balance">
+            Registration for SpiritX 2.0 has been extended exclusively for the HackSL community.
+          </span>
+        </p>
+      ) : null}
+
       <div className="space-y-5">
         <div>
           <p className="eyebrow text-brand-ink">Team registration · step {step + 1} of {STEPS.length}</p>
