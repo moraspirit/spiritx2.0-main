@@ -49,7 +49,7 @@ const FAQS: Faq[] = [
   {
     topic: 'Proposal',
     q: 'What do we need to submit first?',
-    a: 'One proposal per team, describing the problem and your proposed solution. Only the proposals are evaluated to choose who moves on to the development stage.',
+    a: 'One proposal per team, describing the problem and your proposed solution. You can replace it in the team portal until the proposal deadline. Only the proposals are evaluated to choose who moves on to the development stage.',
   },
   {
     topic: 'Prototype',

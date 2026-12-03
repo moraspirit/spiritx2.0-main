@@ -224,6 +224,24 @@ export default function TeamPortal() {
     }
   };
 
+  // Show the new proposal at once, then confirm it against the API.
+  const onProposalSubmitted = (title?: string) => {
+    if (title) {
+      setStatus((prev) =>
+        prev && {
+          ...prev,
+          proposal_submitted: true,
+          // Only an API that reports titles supports replacing, so don't invent one for an older API.
+          ...(prev.proposal_title !== undefined && {
+            proposal_title: title,
+            proposal_submitted_at: new Date().toISOString(),
+          }),
+        },
+      );
+    }
+    void refresh();
+  };
+
   if (restoring) {
     return <p className="mx-auto w-full max-w-xl text-left text-sm text-muted-foreground">Checking your team code…</p>;
   }
@@ -258,7 +276,13 @@ export default function TeamPortal() {
       </div>
 
       {proposalsOpen ? (
-        <ProposalForm teamCode={code} submitted={status.proposal_submitted} onSubmitted={refresh} />
+        <ProposalForm
+          teamCode={code}
+          submitted={status.proposal_submitted}
+          currentTitle={status.proposal_title}
+          submittedAt={status.proposal_submitted_at}
+          onSubmitted={onProposalSubmitted}
+        />
       ) : null}
       {prototypesOpen ? (
         <PrototypeForm teamCode={code} submitted={status.prototype_submitted} onSubmitted={refresh} />
