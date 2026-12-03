@@ -16,7 +16,11 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024;
 type ProposalFormProps = {
   teamCode: string;
   submitted: boolean;
-  onSubmitted: () => void;
+  /** Title and time of the proposal on record, when the API reports them. */
+  currentTitle?: string | null;
+  submittedAt?: string | null;
+  /** Called with the title after an upload; without it when the API says the status is stale. */
+  onSubmitted: (title?: string) => void;
 };
 
 function deadlinePassed(): boolean {
@@ -39,7 +43,13 @@ function ProposalHeader({ closed }: { closed: boolean }) {
   );
 }
 
-export default function ProposalForm({ teamCode, submitted, onSubmitted }: ProposalFormProps) {
+export default function ProposalForm({
+  teamCode,
+  submitted,
+  currentTitle,
+  submittedAt,
+  onSubmitted,
+}: ProposalFormProps) {
   const [projectTitle, setProjectTitle] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -50,8 +60,29 @@ export default function ProposalForm({ teamCode, submitted, onSubmitted }: Propo
   const [pending, setPending] = useState(false);
   // The API is the real gate: a 403 means it has closed proposals, whatever the display deadline says.
   const [closedByApi, setClosedByApi] = useState(false);
+  const [replacing, setReplacing] = useState(false);
 
   const closed = closedByApi || deadlinePassed();
+  const submittedDate = submittedAt ? new Date(submittedAt) : null;
+
+  const resetForm = () => {
+    setProjectTitle('');
+    setFile(null);
+    setFormError(null);
+    setToken(null);
+  };
+
+  const startReplacing = () => {
+    resetForm();
+    setSuccess(null);
+    setProjectTitle(currentTitle ?? '');
+    setReplacing(true);
+  };
+
+  const cancelReplacing = () => {
+    resetForm();
+    setReplacing(false);
+  };
 
   const onFile = (f: File | null) => {
     setFormError(null);
@@ -101,9 +132,9 @@ export default function ProposalForm({ teamCode, submitted, onSubmitted }: Propo
         turnstileToken: token ?? '',
       });
       setSuccess(result.message);
-      setProjectTitle('');
-      setFile(null);
-      onSubmitted();
+      resetForm();
+      setReplacing(false);
+      onSubmitted(projectTitle.trim());
     } catch (err) {
       if (isApiError(err)) {
         if (err.status === 403) setClosedByApi(true);
@@ -117,15 +148,48 @@ export default function ProposalForm({ teamCode, submitted, onSubmitted }: Propo
     }
   };
 
-  if (submitted) {
+  if (submitted && (!replacing || closed)) {
     return (
       <section className="space-y-4">
         <ProposalHeader closed={closed} />
-        <p className="flex items-center gap-2 text-sm text-brand-ink">
-          <Check className="h-4 w-4 shrink-0" aria-hidden />
-          {success ?? 'Your team’s proposal has been received.'}
-        </p>
-        <p className="text-sm text-muted-foreground">Each team can submit one proposal, so this step is done.</p>
+        <div className="space-y-3 rounded-2xl border border-border/70 bg-card/50 p-4">
+          <p role="status" className="flex items-start gap-2 text-sm text-brand-ink">
+            <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {success ?? 'Your team’s proposal has been received.'}
+          </p>
+          {currentTitle ? (
+            <dl className="space-y-2 text-sm">
+              <div>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Project title</dt>
+                <dd className="mt-0.5 break-words text-foreground">{currentTitle}</dd>
+              </div>
+              {submittedDate && !Number.isNaN(submittedDate.getTime()) ? (
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-muted-foreground">Submitted</dt>
+                  <dd className="mt-0.5 text-foreground">{formatDeadline(submittedDate)} (Sri Lanka time)</dd>
+                </div>
+              ) : null}
+            </dl>
+          ) : null}
+          {closed ? (
+            <p className="text-sm text-muted-foreground">
+              Proposal submissions are closed. This is your team’s final proposal.
+            </p>
+          ) : currentTitle ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                You can replace it until submissions close. Only the latest version is evaluated.
+              </p>
+              <button
+                type="button"
+                onClick={startReplacing}
+                className="rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand-ink"
+              >
+                Replace proposal
+              </button>
+            </>
+          ) : null}
+        </div>
       </section>
     );
   }
@@ -155,9 +219,13 @@ export default function ProposalForm({ teamCode, submitted, onSubmitted }: Propo
         <p className="text-sm text-muted-foreground">
           Download the proposal template (.docx) or copy it to your Google Drive (File → Make a copy), and edit it
           with your team. Save the final version as a PDF (File → Save as / Download → PDF, max 10 MB) and upload
-          it below. One proposal per team; resubmissions are not
-          allowed.
+          it below. One proposal per team; you can replace it until submissions close.
         </p>
+        {submitted ? (
+          <p className="text-sm text-foreground">
+            You are replacing your current proposal. It stays on record until the new one uploads successfully.
+          </p>
+        ) : null}
       </div>
 
       <div>
@@ -204,8 +272,18 @@ export default function ProposalForm({ teamCode, submitted, onSubmitted }: Propo
         disabled={!canSubmit}
         className="w-full rounded-full bg-brand px-6 py-3 text-sm font-medium text-primary-foreground transition-[box-shadow,transform] hover:shadow-brand enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? 'Submitting…' : 'Submit proposal'}
+        {pending ? 'Submitting…' : submitted ? 'Submit new version' : 'Submit proposal'}
       </button>
+      {submitted ? (
+        <button
+          type="button"
+          onClick={cancelReplacing}
+          disabled={pending}
+          className="w-full rounded-full border border-border px-6 py-3 text-sm font-medium text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Cancel
+        </button>
+      ) : null}
     </form>
   );
 }

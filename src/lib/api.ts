@@ -128,6 +128,9 @@ export function isValidSriLankanPhone(value: string): boolean {
 export type TeamStatus = {
   team_name: string;
   proposal_submitted: boolean;
+  /** The proposal currently on record. Absent from an API that does not allow replacing it. */
+  proposal_title?: string | null;
+  proposal_submitted_at?: string | null;
   prototype_submitted: boolean;
 };
 
