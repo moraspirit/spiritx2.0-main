@@ -49,8 +49,8 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: 'proposal-deadline',
-    when: '5 Dec',
-    date: '2026-12-05T00:00:00+05:30',
+    when: '7 Dec',
+    date: '2026-12-07T00:00:00+05:30',
     title: 'Proposal submission deadline',
     body: 'Proposals are due. Get your PDF in before the deadline.',
   },
