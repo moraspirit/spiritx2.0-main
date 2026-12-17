@@ -56,8 +56,8 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: 'results',
-    when: '15 Dec',
-    date: '2026-12-15T00:00:00+05:30',
+    when: '20 Dec',
+    date: '2026-12-20T00:00:00+05:30',
     title: 'Proposal results announced',
     body: 'Teams selected to proceed to the prototype stage are announced.',
   },
