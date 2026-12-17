@@ -55,18 +55,18 @@ const MILESTONES: Milestone[] = [
     body: 'Proposals are due. Get your PDF in before the deadline.',
   },
   {
-    id: 'results',
-    when: '20 Dec',
-    date: '2026-12-20T00:00:00+05:30',
-    title: 'Proposal results announced',
-    body: 'Teams selected to proceed to the prototype stage are announced.',
-  },
-  {
     id: 'workshop-1',
     when: '19 Dec',
     date: '2026-12-19T00:00:00+05:30',
     title: '1st workshop',
     body: 'Mentors guide selected teams through prototype development.',
+  },
+  {
+    id: 'results',
+    when: '20 Dec',
+    date: '2026-12-20T00:00:00+05:30',
+    title: 'Proposal results announced',
+    body: 'Teams selected to proceed to the prototype stage are announced.',
   },
   {
     id: 'workshop-2',
