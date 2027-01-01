@@ -10,14 +10,16 @@ import {
   getTeamStatus,
   isApiError,
   normalizeTeamCode,
+  proposalsAcceptingNow,
   proposalsOpen,
   prototypesOpen,
   registrationClosed,
+  type PrototypePayload,
   type TeamStatus,
 } from '../lib/api.ts';
 
 /** "your proposal", "your prototype" or "your proposal and prototype", per what is open. */
-const OPEN_WORK = [proposalsOpen && 'proposal', prototypesOpen && 'prototype'].filter(Boolean).join(' and ');
+const OPEN_WORK = [proposalsAcceptingNow() && 'proposal', prototypesOpen && 'prototype'].filter(Boolean).join(' and ');
 
 const STORAGE_KEY = 'spiritx.teamCode';
 
@@ -89,7 +91,7 @@ function TeamLoginForm({ onLogin }: { onLogin: (code: string, status: TeamStatus
         <p className="eyebrow text-brand-ink">Team portal</p>
         <h2 className="mt-2 text-balance text-2xl font-medium text-foreground sm:text-3xl">Team login</h2>
         <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Enter the team code we emailed to your team leader to submit your {OPEN_WORK}.
+          Enter the team code we emailed to your team leader to {OPEN_WORK ? `submit your ${OPEN_WORK}` : 'view your submissions'}.
         </p>
       </div>
 
@@ -144,7 +146,7 @@ function TeamLoginForm({ onLogin }: { onLogin: (code: string, status: TeamStatus
         and we can send a new one.
       </p>
 
-      {proposalsOpen ? (
+      {proposalsAcceptingNow() ? (
         <div className="space-y-3 border-t border-border/70 pt-5">
           <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
             Download the proposal template (.docx) or copy it to your Google Drive, edit it with your team, then log
@@ -242,6 +244,23 @@ export default function TeamPortal() {
     void refresh();
   };
 
+  const onPrototypeSubmitted = (sent?: PrototypePayload) => {
+    if (sent) {
+      const { project_title, github_url, youtube_url, description } = sent;
+      setStatus((prev) =>
+        prev && {
+          ...prev,
+          prototype_submitted: true,
+          // Only an API that reports the record supports replacing, so don't invent one for an older API.
+          ...(prev.prototype !== undefined && {
+            prototype: { project_title, github_url, youtube_url, description, submitted_at: new Date().toISOString() },
+          }),
+        },
+      );
+    }
+    void refresh();
+  };
+
   if (restoring) {
     return <p className="mx-auto w-full max-w-xl text-left text-sm text-muted-foreground">Checking your team code…</p>;
   }
@@ -285,7 +304,12 @@ export default function TeamPortal() {
         />
       ) : null}
       {prototypesOpen ? (
-        <PrototypeForm teamCode={code} submitted={status.prototype_submitted} onSubmitted={refresh} />
+        <PrototypeForm
+          teamCode={code}
+          submitted={status.prototype_submitted}
+          current={status.prototype}
+          onSubmitted={onPrototypeSubmitted}
+        />
       ) : null}
     </div>
   );
