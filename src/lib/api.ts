@@ -32,6 +32,8 @@ function parseDeadline(raw: string | undefined): Date | null {
 
 /** Display copy of the backend's PROPOSAL_DEADLINE (ISO with offset, e.g. 2026-12-03T23:59:00+05:30). */
 export const proposalDeadline = parseDeadline(import.meta.env.VITE_PROPOSAL_DEADLINE);
+/** Display copy of the backend's PROTOTYPE_DEADLINE. */
+export const prototypeDeadline = parseDeadline(import.meta.env.VITE_PROTOTYPE_DEADLINE);
 
 /** Formats a deadline in Sri Lanka time, e.g. "3 Dec 2026, 11:59 PM". */
 export function formatDeadline(date: Date): string {
@@ -132,6 +134,16 @@ export type TeamStatus = {
   proposal_title?: string | null;
   proposal_submitted_at?: string | null;
   prototype_submitted: boolean;
+  /** The prototype currently on record. Absent from an API that does not allow replacing it. */
+  prototype?: PrototypeRecord | null;
+};
+
+export type PrototypeRecord = {
+  project_title: string;
+  github_url: string;
+  youtube_url: string;
+  description: string;
+  submitted_at: string | null;
 };
 
 export type ProposalPayload = {

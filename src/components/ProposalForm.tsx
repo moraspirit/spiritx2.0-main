@@ -27,7 +27,7 @@ function deadlinePassed(): boolean {
   return proposalDeadline !== null && Date.now() >= proposalDeadline.getTime();
 }
 
-/** Heading, due date and template download: shown in every state of the section. */
+/** Heading and due date, plus the template downloads while proposals are still accepted. */
 function ProposalHeader({ closed }: { closed: boolean }) {
   return (
     <div className="space-y-3">
@@ -38,7 +38,7 @@ function ProposalHeader({ closed }: { closed: boolean }) {
           {closed ? 'Closed' : 'Due'} {formatDeadline(proposalDeadline)} (Sri Lanka time)
         </p>
       ) : null}
-      <ProposalTemplateLink />
+      {closed ? null : <ProposalTemplateLink />}
     </div>
   );
 }

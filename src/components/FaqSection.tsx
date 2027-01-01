@@ -54,7 +54,7 @@ const FAQS: Faq[] = [
   {
     topic: 'Prototype',
     q: 'What happens after the proposal?',
-    a: 'Selected teams build a functional prototype and submit it as a repository link, along with a demo video of up to 10 minutes showing the key features. Prototypes are judged against the competition criteria.',
+    a: 'Selected teams build a functional prototype and submit it as a repository link, along with a demo video of up to 10 minutes showing the key features. You can replace your submission until the prototype deadline. Prototypes are judged against the competition criteria.',
   },
   {
     topic: 'Finale',
